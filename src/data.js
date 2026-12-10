@@ -78,6 +78,33 @@ const QUOTES = [
 
 const STAT_NAMES = ["Empathy", "Wit", "Courage", "Mystery", "Warmth", "Loyalty"];
 
+const PHOTOS = [
+  "https://randomuser.me/api/portraits/women/44.jpg",  // Aria
+  "https://randomuser.me/api/portraits/men/32.jpg",    // Zephyr
+  "https://randomuser.me/api/portraits/women/68.jpg",  // Luna
+  "https://randomuser.me/api/portraits/men/55.jpg",    // Kai
+  "https://randomuser.me/api/portraits/women/22.jpg",  // Nova
+  "https://randomuser.me/api/portraits/women/50.jpg",  // Ember
+  "https://randomuser.me/api/portraits/women/39.jpg",  // Sage
+  "https://randomuser.me/api/portraits/women/17.jpg",  // Raven
+  "https://randomuser.me/api/portraits/men/41.jpg",    // Orion
+  "https://randomuser.me/api/portraits/women/29.jpg",  // Lyra
+  "https://randomuser.me/api/portraits/women/61.jpg",  // Dax
+  "https://randomuser.me/api/portraits/women/80.jpg",  // Seraph
+  "https://randomuser.me/api/portraits/women/48.jpg",  // Vex
+  "https://randomuser.me/api/portraits/women/35.jpg",  // Mira
+  "https://randomuser.me/api/portraits/women/72.jpg",  // Cinder
+  "https://randomuser.me/api/portraits/men/18.jpg",    // Jax
+  "https://randomuser.me/api/portraits/women/25.jpg",  // Thea
+  "https://randomuser.me/api/portraits/women/57.jpg",  // Blaze
+  "https://randomuser.me/api/portraits/women/88.jpg",  // Nyx
+  "https://randomuser.me/api/portraits/women/14.jpg",  // Sol
+  "https://randomuser.me/api/portraits/women/63.jpg",  // Echo
+  "https://randomuser.me/api/portraits/women/42.jpg",  // Iris
+  "https://randomuser.me/api/portraits/women/19.jpg",  // Crow
+  "https://randomuser.me/api/portraits/women/76.jpg",  // Faye
+];
+
 export const CHARACTERS = Array.from({ length: 24 }, (_, i) => {
   const r = rng(i * 7919 + 13);
   const names = [
@@ -139,6 +166,7 @@ export const CHARACTERS = Array.from({ length: 24 }, (_, i) => {
     tags: [t1, t2],
     chats: Math.floor(r() * 180000) + 2000,
     gradient: [c1, c2],
+    photo: PHOTOS[i],
     initials: names[i].slice(0, 2).toUpperCase(),
     stats,
     relationshipLevels,

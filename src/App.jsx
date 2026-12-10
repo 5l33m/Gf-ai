@@ -77,13 +77,26 @@ function PortraitCard({ char, onSelect, isNew, isHot }) {
       tabIndex={0}
       onKeyDown={(e) => e.key === "Enter" && onSelect(char)}
     >
-      {/* Full-height gradient portrait */}
+      {/* Full-height portrait */}
       <div className="card-portrait">
+        {char.photo ? (
+          <img
+            className="card-portrait-img"
+            src={char.photo}
+            alt={char.name}
+            loading="lazy"
+            onError={(e) => {
+              e.target.style.display = "none";
+              e.target.nextSibling.style.display = "flex";
+            }}
+          />
+        ) : null}
         <div
           className="card-portrait-bg"
-          style={{ background: `linear-gradient(160deg, ${c1} 0%, ${c2} 100%)` }}
-        />
-        <span className="card-initials">{char.initials}</span>
+          style={{ background: `linear-gradient(160deg, ${c1} 0%, ${c2} 100%)`, display: char.photo ? "none" : "flex" }}
+        >
+          <span className="card-initials">{char.initials}</span>
+        </div>
       </div>
 
       {/* Bottom fade overlay */}
