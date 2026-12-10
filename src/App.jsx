@@ -296,26 +296,47 @@ function ChatView({ char, onBack }) {
     setMessages(next);
     setBusy(true);
     try {
-      const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${import.meta.env.VITE_OPENROUTER_KEY || ""}`,
-          "HTTP-Referer": window.location.origin,
-          "X-Title": "Gf.ai",
-        },
-        body: JSON.stringify({
+      // Use Ollama via nginx proxy if running on the server, else OpenRouter
+      const useOllama = import.meta.env.VITE_OLLAMA_PROXY === "true";
+      const endpoint = useOllama
+        ? "/ollama/api/chat"
+        : "https://openrouter.ai/api/v1/chat/completions";
+
+      let body, headers;
+      if (useOllama) {
+        body = JSON.stringify({
+          model: import.meta.env.VITE_OLLAMA_MODEL || "mistral:7b",
+          stream: false,
+          messages: [
+            { role: "system", content: char.systemPrompt },
+            ...next.map((m) => ({ role: m.role, content: m.text })),
+          ],
+        });
+        headers = { "Content-Type": "application/json" };
+      } else {
+        body = JSON.stringify({
           model: import.meta.env.VITE_OPENROUTER_MODEL || "google/gemini-2.0-flash-exp:free",
           max_tokens: 512,
           messages: [
             { role: "system", content: char.systemPrompt },
             ...next.map((m) => ({ role: m.role, content: m.text })),
           ],
-        }),
-      });
+        });
+        headers = {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${import.meta.env.VITE_OPENROUTER_KEY || ""}`,
+          "HTTP-Referer": window.location.origin,
+          "X-Title": "Gf.ai",
+        };
+      }
+
+      const res = await fetch(endpoint, { method: "POST", headers, body });
       if (!res.ok) throw new Error("API " + res.status);
       const data = await res.json();
-      setMessages((prev) => [...prev, { role: "assistant", text: data.choices[0].message.content }]);
+      const text = useOllama
+        ? data.message?.content
+        : data.choices?.[0]?.message?.content;
+      setMessages((prev) => [...prev, { role: "assistant", text }]);
     } catch {
       // No API key or rate limited — use personality-matched fallback
       const replies = {
