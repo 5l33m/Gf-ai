@@ -2,6 +2,7 @@ import { useState, useMemo, useRef, useEffect } from "react";
 import {
   MagnifyingGlass, X, ChatCircle, Heart, Plus,
   ArrowLeft, PaperPlaneTilt, Sparkle, Star, User,
+  ChatTeardropText, BookOpen, Quotes,
 } from "@phosphor-icons/react";
 import { CHARACTERS, CATEGORIES } from "./data.js";
 import "./styles.css";
@@ -126,6 +127,89 @@ function CreateModal({ onClose, onCreate }) {
             <button type="submit" className="btn-primary"><Sparkle size={15} />Create</button>
           </div>
         </form>
+      </div>
+    </div>
+  );
+}
+
+function ProfileView({ char, onChat, onBack }) {
+  const [c1, c2] = char.gradient;
+  const storageKey = `rel-${char.id}`;
+  const msgCount = (() => {
+    try { return JSON.parse(localStorage.getItem(`chat-${char.id}`) || "[]").length; } catch { return 0; }
+  })();
+  const relIndex = Math.min(Math.floor(msgCount / 10), char.relationshipLevels.length - 1);
+  const relLabel = char.relationshipLevels[relIndex];
+  const relPct = Math.min((msgCount % 10) * 10, 100);
+
+  return (
+    <div className="profile-view">
+      {/* Hero banner */}
+      <div className="profile-banner" style={{ background: `linear-gradient(160deg, ${c1} 0%, ${c2} 100%)` }}>
+        <button className="back-btn profile-back" onClick={onBack}><ArrowLeft size={20} /> Back</button>
+        <div className="profile-initials">{char.initials}</div>
+      </div>
+
+      <div className="profile-body">
+        {/* Header row */}
+        <div className="profile-header">
+          <div>
+            <h1 className="profile-name">{char.name}</h1>
+            <div className="profile-meta">
+              <span className="profile-cat">{char.category}</span>
+              {char.tags.map((t) => <span key={t} className="profile-tag">{t}</span>)}
+            </div>
+            <div className="profile-chats"><ChatCircle size={14} /> {(char.chats / 1000).toFixed(0)}K chats</div>
+          </div>
+          <button className="btn-primary profile-chat-btn" onClick={onChat}>
+            <ChatTeardropText size={18} /> Start chatting
+          </button>
+        </div>
+
+        {/* Quote */}
+        <div className="profile-quote">
+          <Quotes size={20} className="quote-icon" />
+          <p>{char.quote}</p>
+        </div>
+
+        {/* Relationship level */}
+        <div className="profile-section">
+          <h3><Heart size={16} weight="fill" /> Relationship</h3>
+          <div className="rel-row">
+            <span className="rel-label">{relLabel}</span>
+            <span className="rel-hint">{msgCount} messages sent</span>
+          </div>
+          <div className="rel-track">
+            <div className="rel-fill" style={{ width: `${relPct}%`, background: `linear-gradient(90deg, ${c1}, ${c2})` }} />
+          </div>
+          <div className="rel-levels">
+            {char.relationshipLevels.map((l, i) => (
+              <span key={l} className={"rel-step" + (i <= relIndex ? " done" : "")}>{l}</span>
+            ))}
+          </div>
+        </div>
+
+        {/* Backstory */}
+        <div className="profile-section">
+          <h3><BookOpen size={16} /> Backstory</h3>
+          <p className="profile-text">{char.backstory}</p>
+        </div>
+
+        {/* Personality stats */}
+        <div className="profile-section">
+          <h3><Sparkle size={16} /> Personality</h3>
+          <div className="stats-grid">
+            {char.stats.map((s) => (
+              <div key={s.name} className="stat-row">
+                <span className="stat-name">{s.name}</span>
+                <div className="stat-track">
+                  <div className="stat-fill" style={{ width: `${s.value}%`, background: `linear-gradient(90deg, ${c1}, ${c2})` }} />
+                </div>
+                <span className="stat-val">{s.value}</span>
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -269,6 +353,7 @@ function ChatView({ char, onBack }) {
 export function App() {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");
+  const [profileChar, setProfileChar] = useState(null);
   const [activeChar, setActiveChar] = useState(null);
   const [showCreate, setShowCreate] = useState(false);
   const [custom, setCustom] = useState([]);
@@ -282,6 +367,13 @@ export function App() {
   }), [allChars, search, category]);
 
   if (activeChar) return <ChatView char={activeChar} onBack={() => setActiveChar(null)} />;
+  if (profileChar) return (
+    <ProfileView
+      char={profileChar}
+      onBack={() => setProfileChar(null)}
+      onChat={() => { setActiveChar(profileChar); setProfileChar(null); }}
+    />
+  );
 
   return (
     <div>
@@ -352,7 +444,7 @@ export function App() {
             <PortraitCard
               key={c.id}
               char={c}
-              onSelect={setActiveChar}
+              onSelect={setProfileChar}
               isNew={i < 3}
               isHot={c.chats > 100000}
             />
@@ -363,7 +455,7 @@ export function App() {
       {showCreate && (
         <CreateModal
           onClose={() => setShowCreate(false)}
-          onCreate={(c) => { setCustom((prev) => [c, ...prev]); setShowCreate(false); setActiveChar(c); }}
+          onCreate={(c) => { setCustom((prev) => [c, ...prev]); setShowCreate(false); setProfileChar(c); }}
         />
       )}
     </div>
