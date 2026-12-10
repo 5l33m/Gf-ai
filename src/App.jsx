@@ -3,8 +3,10 @@ import {
   MagnifyingGlass, X, ChatCircle, Heart, Plus,
   ArrowLeft, PaperPlaneTilt, Sparkle, Star, User,
   ChatTeardropText, BookOpen, Quotes, Crown, Timer,
+  House, ChatDots, FolderOpen, GenderFemale, GenderMale,
+  Ghost,
 } from "@phosphor-icons/react";
-import { CHARACTERS, CATEGORIES } from "./data.js";
+import { CHARACTERS, GENDER_TABS, FILTER_CHIPS } from "./data.js";
 import "./styles.css";
 
 const TRIAL_DAYS = 30;
@@ -119,7 +121,10 @@ function PortraitCard({ char, onSelect, isNew, isHot }) {
 
       {/* Info at bottom */}
       <div className="card-info">
-        <div className="card-name">{char.name}</div>
+        <div className="card-name-row">
+          <span className="card-name">{char.name}</span>
+          <span className="card-age">{char.age}</span>
+        </div>
         <div className="card-desc">{char.description}</div>
         <div className="card-meta">
           <span className="card-chats"><ChatCircle size={12} /> {fmt(char.chats)}</span>
@@ -213,8 +218,9 @@ function ProfileView({ char, onChat, onBack }) {
     <div className="profile-view">
       {/* Hero banner */}
       <div className="profile-banner" style={{ background: `linear-gradient(160deg, ${c1} 0%, ${c2} 100%)` }}>
+        {char.photo && <img className="profile-banner-img" src={char.photo} alt={char.name} />}
         <button className="back-btn profile-back" onClick={onBack}><ArrowLeft size={20} /> Back</button>
-        <div className="profile-initials">{char.initials}</div>
+        {!char.photo && <div className="profile-initials">{char.initials}</div>}
       </div>
 
       <div className="profile-body">
@@ -376,11 +382,10 @@ function ChatView({ char, onBack }) {
     <div className="chat-view">
       <header className="chat-header">
         <button className="back-btn" onClick={onBack}><ArrowLeft size={20} /> Back</button>
-        <div
-          className="chat-avatar"
-          style={{ background: `linear-gradient(135deg, ${c1}, ${c2})` }}
-        >
-          {char.initials}
+        <div className="chat-avatar" style={{ background: `linear-gradient(135deg, ${c1}, ${c2})` }}>
+          {char.photo
+            ? <img src={char.photo} alt={char.name} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "center 10%", borderRadius: "50%" }} />
+            : char.initials}
         </div>
         <div className="chat-header-info">
           <h2>{char.name}</h2>
@@ -393,11 +398,10 @@ function ChatView({ char, onBack }) {
         {messages.map((m, i) => (
           <div key={i} className={"msg " + (m.role === "user" ? "user" : "char")}>
             {m.role !== "user" && (
-              <div
-                className="msg-avatar"
-                style={{ background: `linear-gradient(135deg, ${c1}, ${c2})` }}
-              >
-                {char.initials}
+              <div className="msg-avatar" style={{ background: `linear-gradient(135deg, ${c1}, ${c2})`, overflow: "hidden" }}>
+                {char.photo
+                  ? <img src={char.photo} alt={char.name} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "center 10%" }} />
+                  : char.initials}
               </div>
             )}
             <div className="bubble">{m.text}</div>
@@ -438,9 +442,40 @@ function ChatView({ char, onBack }) {
   );
 }
 
+function Sidebar({ onCreate, onUpgrade }) {
+  const nav = [
+    { icon: <House size={20} weight="fill" />, label: "Home" },
+    { icon: <ChatDots size={20} />, label: "Chat" },
+    { icon: <FolderOpen size={20} />, label: "Collection" },
+    { icon: <Plus size={20} />, label: "Create", action: onCreate },
+    { icon: <Star size={20} />, label: "My AI" },
+  ];
+  return (
+    <aside className="sidebar">
+      <div className="sidebar-brand">
+        <Star size={22} weight="fill" />
+        <span>Gf.ai</span>
+      </div>
+      <nav className="sidebar-nav">
+        {nav.map(({ icon, label, action }) => (
+          <button key={label} className="sidebar-item" onClick={action}>
+            {icon}<span>{label}</span>
+          </button>
+        ))}
+      </nav>
+      <div className="sidebar-bottom">
+        <button className="sidebar-premium" onClick={onUpgrade}>
+          <Crown size={16} weight="fill" /> Premium
+        </button>
+      </div>
+    </aside>
+  );
+}
+
 export function App() {
   const [search, setSearch] = useState("");
-  const [category, setCategory] = useState("All");
+  const [genderTab, setGenderTab] = useState("Girls");
+  const [chip, setChip] = useState("All");
   const [profileChar, setProfileChar] = useState(null);
   const [activeChar, setActiveChar] = useState(null);
   const [showCreate, setShowCreate] = useState(false);
@@ -457,9 +492,12 @@ export function App() {
   const visible = useMemo(() => allChars.filter((c) => {
     const q = search.trim().toLowerCase();
     if (q && !(c.name + " " + c.description + " " + c.tags.join(" ")).toLowerCase().includes(q)) return false;
-    if (category !== "All" && c.category !== category) return false;
+    if (genderTab === "Anime" && c.gender !== "Anime") return false;
+    if (genderTab === "Girls" && c.gender === "Guys") return false;
+    if (genderTab === "Guys" && c.gender !== "Guys") return false;
+    if (chip !== "All" && c.style !== chip) return false;
     return true;
-  }), [allChars, search, category]);
+  }), [allChars, search, genderTab, chip]);
 
   if (activeChar) return <ChatView char={activeChar} onBack={() => setActiveChar(null)} />;
   if (profileChar) return (
@@ -471,92 +509,75 @@ export function App() {
   );
 
   return (
-    <div>
-      {trial.isActive && <TrialBanner daysLeft={trial.daysLeft} />}
-      {showUpgrade && <UpgradeModal onClose={() => setShowUpgrade(false)} />}
+    <div className="app-shell">
+      <Sidebar onCreate={() => setShowCreate(true)} onUpgrade={() => setShowUpgrade(true)} />
 
-      {/* Top navigation */}
-      <header className="topbar">
-        <div className="brand">
-          <Star size={22} weight="fill" />
-          <span>Gf.ai</span>
-        </div>
-        <div className="search-wrap">
-          <MagnifyingGlass size={16} className="search-icon" />
-          <input
-            className="search-input"
-            placeholder="Search companions…"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-          {search && <button className="clear-btn" onClick={() => setSearch("")}><X size={14} /></button>}
-        </div>
-        <div className="topbar-actions">
-          <button className="btn-ghost">Sign in</button>
-          <button className="btn-ghost upgrade-nav" onClick={() => setShowUpgrade(true)}><Crown size={15} weight="fill" /> Pro</button>
-          <button className="btn-primary" onClick={() => setShowCreate(true)}><Plus size={16} />Create</button>
-        </div>
-      </header>
+      <div className="main-col">
+        {trial.isActive && <TrialBanner daysLeft={trial.daysLeft} />}
+        {showUpgrade && <UpgradeModal onClose={() => setShowUpgrade(false)} />}
 
-      {/* Hero section */}
-      <section className="hero">
-        <h1>Your <span>AI companion</span><br />is waiting</h1>
-        <p>Chat with unique AI characters. Build connections, explore stories, and never feel alone.</p>
-        <div className="hero-actions">
-          <button className="btn-primary" onClick={() => setShowCreate(true)}><Sparkle size={18} />Create your companion</button>
-          <button className="btn-ghost">Explore free</button>
-        </div>
-      </section>
-
-      {/* Category tabs */}
-      <div className="cat-bar">
-        {CATEGORIES.map((c) => (
-          <button
-            key={c}
-            className={"cat-tab" + (category === c ? " active" : "")}
-            onClick={() => setCategory(c)}
-          >
-            {c}
-          </button>
-        ))}
-      </div>
-
-      {/* Section header */}
-      <div className="section-label">
-        <h2>
-          {category === "All" ? <><Star size={18} weight="fill" /> Featured</> : category}
-        </h2>
-        <span>{visible.length} companions</span>
-      </div>
-
-      {/* Portrait card grid */}
-      {visible.length === 0 ? (
-        <div className="empty">
-          <Star size={48} />
-          <h3>No companions found</h3>
-          <p>Try a different search or category</p>
-          <button className="btn-primary" onClick={() => { setSearch(""); setCategory("All"); }}>Clear filters</button>
-        </div>
-      ) : (
-        <div className="char-grid">
-          {visible.map((c, i) => (
-            <PortraitCard
-              key={c.id}
-              char={c}
-              onSelect={setProfileChar}
-              isNew={i < 3}
-              isHot={c.chats > 100000}
+        {/* Top bar */}
+        <header className="topbar">
+          <div className="gender-tabs">
+            {GENDER_TABS.map((g) => (
+              <button key={g} className={"gender-tab" + (genderTab === g ? " active" : "")} onClick={() => setGenderTab(g)}>
+                {g === "Girls" ? <GenderFemale size={15} /> : g === "Guys" ? <GenderMale size={15} /> : <Ghost size={15} />}
+                {g}
+              </button>
+            ))}
+          </div>
+          <div className="search-wrap">
+            <MagnifyingGlass size={16} className="search-icon" />
+            <input
+              className="search-input"
+              placeholder="Search companions…"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
             />
+            {search && <button className="clear-btn" onClick={() => setSearch("")}><X size={14} /></button>}
+          </div>
+          <div className="topbar-actions">
+            <button className="btn-ghost">Sign in</button>
+            <button className="btn-primary" onClick={() => setShowCreate(true)}><Plus size={16} />Create</button>
+          </div>
+        </header>
+
+        {/* Filter chips */}
+        <div className="chip-bar">
+          {FILTER_CHIPS.map((f) => (
+            <button key={f} className={"chip" + (chip === f ? " active" : "")} onClick={() => setChip(f)}>{f}</button>
           ))}
         </div>
-      )}
 
-      {showCreate && (
-        <CreateModal
-          onClose={() => setShowCreate(false)}
-          onCreate={(c) => { setCustom((prev) => [c, ...prev]); setShowCreate(false); setProfileChar(c); }}
-        />
-      )}
+        {/* Section header */}
+        <div className="section-label">
+          <h2><Star size={18} weight="fill" /> Explore Featured Characters</h2>
+          <span>{visible.length} companions</span>
+        </div>
+
+        {/* Portrait card grid */}
+        {visible.length === 0 ? (
+          <div className="empty">
+            <Star size={48} />
+            <h3>No companions found</h3>
+            <p>Try a different filter</p>
+            <button className="btn-primary" onClick={() => { setSearch(""); setChip("All"); }}>Clear filters</button>
+          </div>
+        ) : (
+          <div className="char-grid">
+            {visible.map((c, i) => (
+              <PortraitCard
+                key={c.id}
+                char={c}
+                onSelect={setProfileChar}
+                isNew={i < 3}
+                isHot={c.chats > 100000}
+              />
+            ))}
+          </div>
+        )}
+
+      </div>
     </div>
   );
 }

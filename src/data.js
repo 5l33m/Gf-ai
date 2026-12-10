@@ -1,10 +1,9 @@
-export const CATEGORIES = [
-  "All", "Anime", "Realistic", "Fantasy", "Sci-Fi", "Romance", "Adventure", "Historical",
-];
+export const GENDER_TABS = ["Girls", "Anime", "Guys"];
+
+export const FILTER_CHIPS = ["All", "Caucasian", "Latina", "Asian", "18–21", "Blonde", "Brunette", "Redhead", "Fantasy", "Sci-Fi"];
 
 export const TAGS = {
   personality: ["Caring", "Flirty", "Mysterious", "Playful", "Wise", "Bold", "Shy", "Funny"],
-  style: ["Anime", "Realistic", "Fantasy", "Sci-Fi"],
 };
 
 const rng = (seed) => {
@@ -75,6 +74,12 @@ const QUOTES = [
   "\"If I find her, I'll act like I wasn't looking. She'll know anyway.\"",
   "\"To be fair, they all said exactly what they wanted. I listened very carefully.\"",
 ];
+
+const AGES = [22, 19, 24, 21, 28, 20, 25, 27, 23, 22, 26, 21, 24, 29, 23, 30, 22, 25, 20, 27, 23, 28, 21, 24];
+
+const GENDERS = ["Girls","Girls","Girls","Guys","Girls","Girls","Girls","Girls","Guys","Girls","Girls","Girls","Girls","Girls","Girls","Guys","Girls","Girls","Girls","Girls","Girls","Girls","Girls","Girls"];
+
+const STYLES = ["Blonde","Brunette","Asian","Caucasian","Redhead","Brunette","Blonde","Brunette","Caucasian","Latina","Asian","Blonde","Fantasy","Brunette","Sci-Fi","Fantasy","Brunette","Redhead","Brunette","Blonde","Latina","Caucasian","Brunette","Fantasy"];
 
 const STAT_NAMES = ["Empathy", "Wit", "Courage", "Mystery", "Warmth", "Loyalty"];
 
@@ -162,7 +167,9 @@ export const CHARACTERS = Array.from({ length: 24 }, (_, i) => {
     description: descriptions[i],
     backstory: BACKSTORIES[i],
     quote: QUOTES[i],
-    category: cat,
+    gender: GENDERS[i],
+    style: STYLES[i],
+    age: AGES[i],
     tags: [t1, t2],
     chats: Math.floor(r() * 180000) + 2000,
     gradient: [c1, c2],
