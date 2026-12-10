@@ -148,7 +148,7 @@ function CreateModal({ onClose, onCreate }) {
   const [tag1, setTag1] = useState("Caring");
   const [tag2, setTag2] = useState("Mysterious");
   const tags = ["Caring", "Flirty", "Mysterious", "Playful", "Wise", "Bold", "Shy", "Funny"];
-  const cats = CATEGORIES.slice(1);
+  const cats = ["Anime", "Realistic", "Fantasy", "Sci-Fi", "Romance", "Adventure", "Historical"];
 
   const submit = (e) => {
     e.preventDefault();

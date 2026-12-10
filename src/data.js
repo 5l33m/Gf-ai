@@ -144,7 +144,7 @@ export const CHARACTERS = Array.from({ length: 24 }, (_, i) => {
     "Forest fae who grants wishes but is bound by infuriatingly precise rules.",
   ];
 
-  const categoryList = CATEGORIES.slice(1);
+  const categoryList = ["Anime", "Realistic", "Fantasy", "Sci-Fi", "Romance", "Adventure", "Historical"];
   const tagList = TAGS.personality;
   const cat = categoryList[Math.floor(r() * categoryList.length)];
   const t1 = tagList[Math.floor(r() * tagList.length)];
