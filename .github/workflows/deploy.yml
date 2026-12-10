@@ -7,12 +7,13 @@ on:
 
 jobs:
   deploy:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
 
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
         with:
           node-version: 20
           cache: npm
@@ -25,60 +26,37 @@ jobs:
         env:
           VITE_ANTHROPIC_KEY: ${{ secrets.VITE_ANTHROPIC_KEY }}
 
-      - name: Deploy to server
-        uses: appleboy/ssh-action@v1.0.3
-        with:
-          host: 16.16.248.95
-          username: ubuntu
-          key: ${{ secrets.SSH_PRIVATE_KEY }}
-          script: |
-            sudo mkdir -p /var/www/gf-ai
-            sudo chown ubuntu:ubuntu /var/www/gf-ai
+      - name: Deploy
+        run: |
+          sudo mkdir -p /var/www/gf-ai
+          sudo rsync -a --delete dist/ /var/www/gf-ai/
 
-      - name: Copy build files
-        uses: appleboy/scp-action@v0.1.7
-        with:
-          host: 16.16.248.95
-          username: ubuntu
-          key: ${{ secrets.SSH_PRIVATE_KEY }}
-          source: dist/*
-          target: /var/www/gf-ai
-          strip_components: 1
+          # Install nginx if missing
+          if ! command -v nginx &>/dev/null; then
+            sudo apt-get update -qq && sudo apt-get install -y nginx
+          fi
 
-      - name: Configure nginx and reload
-        uses: appleboy/ssh-action@v1.0.3
-        with:
-          host: 16.16.248.95
-          username: ubuntu
-          key: ${{ secrets.SSH_PRIVATE_KEY }}
-          script: |
-            # Install nginx if missing
-            if ! command -v nginx &>/dev/null; then
-              sudo apt-get update -qq && sudo apt-get install -y nginx
-            fi
+          # Write nginx config
+          sudo tee /etc/nginx/sites-available/gf-ai > /dev/null << 'EOF'
+          server {
+              listen 80;
+              server_name _;
+              root /var/www/gf-ai;
+              index index.html;
+              gzip on;
+              gzip_types text/plain text/css application/javascript application/json image/svg+xml;
+              gzip_min_length 1024;
+              location /assets/ {
+                  expires 1y;
+                  add_header Cache-Control "public, immutable";
+              }
+              location / {
+                  try_files $uri $uri/ /index.html;
+              }
+          }
+          EOF
 
-            # Write nginx config
-            sudo tee /etc/nginx/sites-available/gf-ai > /dev/null << 'EOF'
-            server {
-                listen 80;
-                server_name _;
-                root /var/www/gf-ai;
-                index index.html;
-                gzip on;
-                gzip_types text/plain text/css application/javascript application/json image/svg+xml;
-                gzip_min_length 1024;
-                location /assets/ {
-                    expires 1y;
-                    add_header Cache-Control "public, immutable";
-                }
-                location / {
-                    try_files $uri $uri/ /index.html;
-                }
-            }
-            EOF
-
-            sudo ln -sf /etc/nginx/sites-available/gf-ai /etc/nginx/sites-enabled/gf-ai
-            sudo rm -f /etc/nginx/sites-enabled/default
-            sudo nginx -t && sudo systemctl reload nginx
-
-            echo "Deployed to http://16.16.248.95"
+          sudo ln -sf /etc/nginx/sites-available/gf-ai /etc/nginx/sites-enabled/gf-ai
+          sudo rm -f /etc/nginx/sites-enabled/default
+          sudo nginx -t && sudo systemctl reload nginx
+          echo "Live at http://16.16.248.95"
