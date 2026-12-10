@@ -2,10 +2,64 @@ import { useState, useMemo, useRef, useEffect } from "react";
 import {
   MagnifyingGlass, X, ChatCircle, Heart, Plus,
   ArrowLeft, PaperPlaneTilt, Sparkle, Star, User,
-  ChatTeardropText, BookOpen, Quotes,
+  ChatTeardropText, BookOpen, Quotes, Crown, Timer,
 } from "@phosphor-icons/react";
 import { CHARACTERS, CATEGORIES } from "./data.js";
 import "./styles.css";
+
+const TRIAL_DAYS = 30;
+
+function useTrial() {
+  const [firstVisit] = useState(() => {
+    const stored = localStorage.getItem("gfai-first-visit");
+    if (stored) return new Date(stored);
+    const now = new Date().toISOString();
+    localStorage.setItem("gfai-first-visit", now);
+    return new Date(now);
+  });
+  const msElapsed = Date.now() - firstVisit.getTime();
+  const daysElapsed = msElapsed / (1000 * 60 * 60 * 24);
+  const daysLeft = Math.max(0, Math.ceil(TRIAL_DAYS - daysElapsed));
+  const isActive = daysLeft > 0;
+  return { isActive, daysLeft, daysElapsed };
+}
+
+function TrialBanner({ daysLeft }) {
+  const [dismissed, setDismissed] = useState(() => !!localStorage.getItem("gfai-banner-dismissed"));
+  if (dismissed) return null;
+  return (
+    <div className="trial-banner">
+      <Timer size={16} weight="fill" />
+      <span>
+        <strong>Free trial active</strong> — {daysLeft} day{daysLeft !== 1 ? "s" : ""} left. All features unlocked.
+      </span>
+      <button className="trial-upgrade">Upgrade to Pro</button>
+      <button className="trial-dismiss" onClick={() => { setDismissed(true); localStorage.setItem("gfai-banner-dismissed", "1"); }}>
+        <X size={14} />
+      </button>
+    </div>
+  );
+}
+
+function UpgradeModal({ onClose }) {
+  return (
+    <div className="modal-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="modal upgrade-modal">
+        <button className="icon-btn" style={{ position: "absolute", top: 20, right: 20 }} onClick={onClose}><X size={20} /></button>
+        <div className="upgrade-crown"><Crown size={40} weight="fill" /></div>
+        <h2>Your free trial has ended</h2>
+        <p className="upgrade-sub">Upgrade to Pro to keep chatting with all companions and unlock premium features.</p>
+        <div className="upgrade-features">
+          {["Unlimited chats with all companions", "All premium characters unlocked", "Advanced memory across sessions", "Priority AI responses", "Early access to new characters"].map((f) => (
+            <div key={f} className="upgrade-feature"><Star size={14} weight="fill" /> {f}</div>
+          ))}
+        </div>
+        <button className="btn-primary upgrade-cta"><Crown size={16} weight="fill" /> Upgrade — $9.99/mo</button>
+        <p className="upgrade-note">Cancel anytime · 7-day money-back guarantee</p>
+      </div>
+    </div>
+  );
+}
 
 function fmt(n) {
   if (n >= 1000000) return (n / 1000000).toFixed(1) + "M";
@@ -356,8 +410,15 @@ export function App() {
   const [profileChar, setProfileChar] = useState(null);
   const [activeChar, setActiveChar] = useState(null);
   const [showCreate, setShowCreate] = useState(false);
+  const [showUpgrade, setShowUpgrade] = useState(false);
   const [custom, setCustom] = useState([]);
   const allChars = [...custom, ...CHARACTERS];
+  const trial = useTrial();
+
+  const guardedChat = (char) => {
+    if (!trial.isActive) { setShowUpgrade(true); return; }
+    setActiveChar(char);
+  };
 
   const visible = useMemo(() => allChars.filter((c) => {
     const q = search.trim().toLowerCase();
@@ -371,12 +432,15 @@ export function App() {
     <ProfileView
       char={profileChar}
       onBack={() => setProfileChar(null)}
-      onChat={() => { setActiveChar(profileChar); setProfileChar(null); }}
+      onChat={() => { guardedChat(profileChar); setProfileChar(null); }}
     />
   );
 
   return (
     <div>
+      {trial.isActive && <TrialBanner daysLeft={trial.daysLeft} />}
+      {showUpgrade && <UpgradeModal onClose={() => setShowUpgrade(false)} />}
+
       {/* Top navigation */}
       <header className="topbar">
         <div className="brand">
@@ -395,6 +459,7 @@ export function App() {
         </div>
         <div className="topbar-actions">
           <button className="btn-ghost">Sign in</button>
+          <button className="btn-ghost upgrade-nav" onClick={() => setShowUpgrade(true)}><Crown size={15} weight="fill" /> Pro</button>
           <button className="btn-primary" onClick={() => setShowCreate(true)}><Plus size={16} />Create</button>
         </div>
       </header>

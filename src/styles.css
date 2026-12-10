@@ -25,6 +25,37 @@ button { cursor: pointer; border: none; background: none; color: inherit; font: 
 input, textarea { font: inherit; color: inherit; }
 a { color: var(--accent); text-decoration: none; }
 
+/* ── Trial banner ── */
+.trial-banner {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 24px; font-size: 13px;
+  background: linear-gradient(90deg, rgba(196,113,237,0.15), rgba(18,194,233,0.1));
+  border-bottom: 1px solid rgba(196,113,237,0.25);
+  flex-wrap: wrap;
+}
+.trial-banner strong { color: var(--accent); }
+.trial-banner span { flex: 1; }
+.trial-upgrade {
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: #fff; border-radius: 999px; padding: 5px 14px;
+  font-size: 12px; font-weight: 600; white-space: nowrap;
+}
+.trial-dismiss { color: var(--muted); display: flex; padding: 4px; }
+.trial-dismiss:hover { color: var(--text); }
+
+/* ── Upgrade modal ── */
+.upgrade-modal { text-align: center; position: relative; }
+.upgrade-crown { color: #ffd700; margin-bottom: 16px; }
+.upgrade-modal h2 { font-size: 24px; font-weight: 800; }
+.upgrade-sub { color: var(--muted); margin-top: 8px; font-size: 15px; }
+.upgrade-features { display: flex; flex-direction: column; gap: 10px; margin: 24px 0; text-align: left; }
+.upgrade-feature { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+.upgrade-feature svg { color: var(--accent); flex-shrink: 0; }
+.upgrade-cta { width: 100%; justify-content: center; padding: 14px; font-size: 16px; }
+.upgrade-note { font-size: 12px; color: var(--muted); margin-top: 12px; }
+.upgrade-nav { color: #ffd700 !important; border-color: rgba(255,215,0,0.3) !important; }
+.upgrade-nav:hover { border-color: #ffd700 !important; }
+
 /* ── Topbar ── */
 .topbar {
   position: sticky; top: 0; z-index: 200;
