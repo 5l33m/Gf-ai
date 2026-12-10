@@ -7,72 +7,101 @@ on:
 
 jobs:
   deploy:
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
 
     steps:
       - uses: actions/checkout@v4
 
-      - name: Setup Node
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 20
           cache: npm
 
-      - name: Install dependencies
-        run: npm ci
-
       - name: Build
-        run: npm run build
+        run: |
+          npm ci
+          npm run build
         env:
           VITE_OLLAMA_PROXY: "true"
-          VITE_OLLAMA_MODEL: ${{ vars.OLLAMA_MODEL || 'mistral:7b' }}
+          VITE_OLLAMA_MODEL: "mistral:7b"
           VITE_OPENROUTER_KEY: ${{ secrets.VITE_OPENROUTER_KEY }}
 
-      - name: Deploy files
+      - name: Write SSH key
         run: |
-          sudo mkdir -p /var/www/gf-ai
-          sudo rsync -a --delete dist/ /var/www/gf-ai/
+          echo "${{ secrets.SSH_PRIVATE_KEY }}" > /tmp/deploy_key
+          chmod 600 /tmp/deploy_key
 
-      - name: Configure nginx + Ollama proxy
+      - name: Copy build to server
         run: |
-          if ! command -v nginx &>/dev/null; then
-            sudo apt-get update -qq && sudo apt-get install -y nginx
-          fi
+          rsync -az --delete -e "ssh -i /tmp/deploy_key -o StrictHostKeyChecking=no" \
+            dist/ admin@16.171.113.95:/tmp/gf-ai-dist/
 
-          sudo tee /etc/nginx/sites-available/gf-ai > /dev/null << 'EOF'
-          server {
-              listen 80;
-              server_name _;
+      - name: Run full setup on server
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: 16.171.113.95
+          username: admin
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          timeout: 15m
+          script: |
+            set -e
+            export DEBIAN_FRONTEND=noninteractive
 
-              root /var/www/gf-ai;
-              index index.html;
+            echo "==> Installing packages..."
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq nginx rsync curl
 
-              gzip on;
-              gzip_types text/plain text/css application/javascript application/json image/svg+xml;
-              gzip_min_length 1024;
+            echo "==> Deploying app..."
+            sudo mkdir -p /var/www/gf-ai
+            sudo rsync -a --delete /tmp/gf-ai-dist/ /var/www/gf-ai/
 
-              location /ollama/ {
-                  proxy_pass http://127.0.0.1:11434/;
-                  proxy_http_version 1.1;
-                  proxy_set_header Host localhost;
-                  proxy_read_timeout 120s;
-                  add_header Access-Control-Allow-Origin *;
-                  add_header Access-Control-Allow-Headers "Content-Type,Authorization";
-                  if ($request_method = OPTIONS) { return 204; }
-              }
+            echo "==> Writing nginx config..."
+            sudo tee /etc/nginx/sites-available/gf-ai > /dev/null << 'NGINX'
+            server {
+                listen 80;
+                server_name _;
+                root /var/www/gf-ai;
+                index index.html;
+                gzip on;
+                gzip_types text/plain text/css application/javascript application/json image/svg+xml;
+                gzip_min_length 1024;
+                location /ollama/ {
+                    proxy_pass http://127.0.0.1:11434/;
+                    proxy_http_version 1.1;
+                    proxy_set_header Host localhost;
+                    proxy_read_timeout 120s;
+                    add_header Access-Control-Allow-Origin *;
+                    add_header Access-Control-Allow-Headers "Content-Type,Authorization";
+                    if ($request_method = OPTIONS) { return 204; }
+                }
+                location /assets/ {
+                    expires 1y;
+                    add_header Cache-Control "public, immutable";
+                }
+                location / {
+                    try_files $uri $uri/ /index.html;
+                }
+            }
+            NGINX
 
-              location /assets/ {
-                  expires 1y;
-                  add_header Cache-Control "public, immutable";
-              }
+            sudo ln -sf /etc/nginx/sites-available/gf-ai /etc/nginx/sites-enabled/gf-ai
+            sudo rm -f /etc/nginx/sites-enabled/default
+            sudo nginx -t && sudo systemctl reload nginx
 
-              location / {
-                  try_files $uri $uri/ /index.html;
-              }
-          }
-          EOF
+            echo "==> Setting up Ollama..."
+            if ! command -v ollama &>/dev/null; then
+              curl -fsSL https://ollama.com/install.sh | sh
+            fi
+            sudo systemctl enable ollama --now || true
+            sleep 5
 
-          sudo ln -sf /etc/nginx/sites-available/gf-ai /etc/nginx/sites-enabled/gf-ai
-          sudo rm -f /etc/nginx/sites-enabled/default
-          sudo nginx -t && sudo systemctl reload nginx
-          echo "Live at http://16.171.113.95"
+            if ! ollama list 2>/dev/null | grep -q "mistral"; then
+              echo "==> Pulling mistral:7b (this takes a few minutes)..."
+              ollama pull mistral:7b
+            else
+              echo "==> mistral:7b already present"
+            fi
+
+            echo ""
+            echo "✓ Live at http://16.171.113.95"
+            echo "  Ollama model: $(ollama list 2>/dev/null | grep mistral | head -1)"
