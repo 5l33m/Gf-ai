@@ -84,30 +84,30 @@ const STYLES = ["Blonde","Brunette","Asian","Caucasian","Redhead","Brunette","Bl
 const STAT_NAMES = ["Empathy", "Wit", "Courage", "Mystery", "Warmth", "Loyalty"];
 
 const PHOTOS = [
-  "https://randomuser.me/api/portraits/women/44.jpg",  // Aria
-  "https://randomuser.me/api/portraits/men/32.jpg",    // Zephyr
-  "https://randomuser.me/api/portraits/women/68.jpg",  // Luna
-  "https://randomuser.me/api/portraits/men/55.jpg",    // Kai
-  "https://randomuser.me/api/portraits/women/22.jpg",  // Nova
-  "https://randomuser.me/api/portraits/women/50.jpg",  // Ember
-  "https://randomuser.me/api/portraits/women/39.jpg",  // Sage
-  "https://randomuser.me/api/portraits/women/17.jpg",  // Raven
-  "https://randomuser.me/api/portraits/men/41.jpg",    // Orion
-  "https://randomuser.me/api/portraits/women/29.jpg",  // Lyra
-  "https://randomuser.me/api/portraits/women/61.jpg",  // Dax
-  "https://randomuser.me/api/portraits/women/80.jpg",  // Seraph
-  "https://randomuser.me/api/portraits/women/48.jpg",  // Vex
-  "https://randomuser.me/api/portraits/women/35.jpg",  // Mira
-  "https://randomuser.me/api/portraits/women/72.jpg",  // Cinder
-  "https://randomuser.me/api/portraits/men/18.jpg",    // Jax
-  "https://randomuser.me/api/portraits/women/25.jpg",  // Thea
-  "https://randomuser.me/api/portraits/women/57.jpg",  // Blaze
-  "https://randomuser.me/api/portraits/women/88.jpg",  // Nyx
-  "https://randomuser.me/api/portraits/women/14.jpg",  // Sol
-  "https://randomuser.me/api/portraits/women/63.jpg",  // Echo
-  "https://randomuser.me/api/portraits/women/42.jpg",  // Iris
-  "https://randomuser.me/api/portraits/women/19.jpg",  // Crow
-  "https://randomuser.me/api/portraits/women/76.jpg",  // Faye
+  "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?w=400&h=600&fit=crop&crop=faces",
+  "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400&h=600&fit=crop&crop=faces",
+  "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&h=600&fit=crop&crop=faces",
+  "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=600&fit=crop&crop=faces",
+  "https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=400&h=600&fit=crop&crop=faces",
+  "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=400&h=600&fit=crop&crop=faces",
+  "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=400&h=600&fit=crop&crop=faces",
+  "https://images.unsplash.com/photo-1488426862026-3ee34a7d66df?w=400&h=600&fit=crop&crop=faces",
+  "https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?w=400&h=600&fit=crop&crop=faces",
+  "https://images.unsplash.com/photo-1502823403499-6ccfcf4fb453?w=400&h=600&fit=crop&crop=faces",
+  "https://images.unsplash.com/photo-1515023115689-589c33041d3c?w=400&h=600&fit=crop&crop=faces",
+  "https://images.unsplash.com/photo-1521146764736-56c929d59c83?w=400&h=600&fit=crop&crop=faces",
+  "https://images.unsplash.com/photo-1536766820879-059fec98ec0a?w=400&h=600&fit=crop&crop=faces",
+  "https://images.unsplash.com/photo-1507081323647-4d250478b919?w=400&h=600&fit=crop&crop=faces",
+  "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=400&h=600&fit=crop&crop=faces",
+  "https://images.unsplash.com/photo-1504257432389-52343af06ae3?w=400&h=600&fit=crop&crop=faces",
+  "https://images.unsplash.com/photo-1512361436605-a484bdb34b5f?w=400&h=600&fit=crop&crop=faces",
+  "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=400&h=600&fit=crop&crop=faces",
+  "https://images.unsplash.com/photo-1546961342-ea5f62d5a27b?w=400&h=600&fit=crop&crop=faces",
+  "https://images.unsplash.com/photo-1491349174775-aaaefdd81942?w=400&h=600&fit=crop&crop=faces",
+  "https://images.unsplash.com/photo-1520813792240-56fc4a3765a7?w=400&h=600&fit=crop&crop=faces",
+  "https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?w=400&h=600&fit=crop&crop=faces",
+  "https://images.unsplash.com/photo-1500917293891-ef795e70e1f6?w=400&h=600&fit=crop&crop=faces",
+  "https://images.unsplash.com/photo-1519699047748-de8e457a634e?w=400&h=600&fit=crop&crop=faces",
 ];
 
 export const CHARACTERS = Array.from({ length: 24 }, (_, i) => {
